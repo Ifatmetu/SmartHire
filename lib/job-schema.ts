@@ -35,7 +35,15 @@ export const SALARY_FREQUENCIES = [
   "per year",
 ] as const
 
-export const CURRENCIES = ["Taka","EUR", "USD", "GBP", "CAD", "AUD", "INR"] as const
+export const CURRENCIES = [
+  "Taka",
+  "EUR",
+  "USD",
+  "GBP",
+  "CAD",
+  "AUD",
+  "INR",
+] as const
 
 export const JOB_STATUSES = ["draft", "published"] as const
 
@@ -58,6 +66,11 @@ export const jobSchema = z
       .trim()
       .min(2, "Company name is required.")
       .max(120, "Company name must be 120 characters or fewer."),
+    companyId: z
+      .string()
+      .trim()
+      .regex(/^[0-9a-fA-F]{24}$/, "Invalid company id.")
+      .optional(),
     category: z.enum(JOB_CATEGORIES, "Select a job category."),
     jobType: z.enum(JOB_TYPES, "Select a job type."),
     experienceLevel: z.enum(EXPERIENCE_LEVELS, "Select an experience level."),

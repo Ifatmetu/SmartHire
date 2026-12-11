@@ -2,9 +2,9 @@
 
 import * as React from "react"
 import Link from "next/link"
-import Image from "next/image";
-import logo from "@/app/images/logo.png";
-import { usePathname, useRouter } from "next/navigation"
+import Image from "next/image"
+import logo from "@/app/images/logo.png"
+import { usePathname } from "next/navigation"
 import { useTheme } from "next-themes"
 import {
   Menu,
@@ -32,8 +32,9 @@ import {
   SheetHeader,
   SheetTitle,
 } from "@/components/ui/sheet"
+import { UserMenu } from "@/components/user-menu"
 import { cn } from "@/lib/utils"
-import { signOut, useSession } from "@/lib/auth-client"
+import { useSession } from "@/lib/auth-client"
 
 const COMPANY_LINKS = [
   {
@@ -67,7 +68,6 @@ const emptySubscribe = () => () => {}
 
 export function Navbar() {
   const pathname = usePathname()
-  const router = useRouter()
   const { setTheme, resolvedTheme } = useTheme()
   const { data: session, isPending } = useSession()
   const [mobileOpen, setMobileOpen] = React.useState(false)
@@ -81,14 +81,8 @@ export function Navbar() {
     setTheme(resolvedTheme === "dark" ? "light" : "dark")
   }
 
-  const handleSignOut = async () => {
-    await signOut()
-    setMobileOpen(false)
-    router.refresh()
-  }
-
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/80 backdrop-blur-xl supports-backdrop-filter:bg-background/60 transition-colors">
+    <header className="sticky top-0 isolate z-[100] w-full border-b border-border/40 bg-background/95 backdrop-blur-xl transition-colors supports-backdrop-filter:bg-background/80">
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-4 sm:px-6 lg:px-8">
         {/* Left: Brand Logo */}
         <div className="flex items-center gap-8">
@@ -109,34 +103,38 @@ export function Navbar() {
           </Link>
 
           {/* Desktop Navigation Links (shadcn based) */}
-          <nav className="hidden md:flex items-center gap-1 text-sm font-medium">
+          <nav className="hidden items-center gap-1 text-sm font-medium md:flex">
             <Link
               href="/jobs"
               className={cn(
                 buttonVariants({ variant: "ghost", size: "sm" }),
                 "text-muted-foreground hover:text-foreground",
-                pathname === "/jobs" && "bg-accent text-foreground font-semibold"
+                pathname.startsWith("/jobs") &&
+                  "bg-accent font-semibold text-foreground"
               )}
             >
               Browse Jobs
             </Link>
 
             {/* shadcn DropdownMenu for Company */}
-            <DropdownMenu>
+            <DropdownMenu modal={false}>
               <DropdownMenuTrigger
                 className={cn(
                   buttonVariants({ variant: "ghost", size: "sm" }),
-                  "flex items-center gap-1.5 text-muted-foreground hover:text-foreground cursor-pointer"
+                  "flex cursor-pointer items-center gap-1.5 text-muted-foreground hover:text-foreground"
                 )}
               >
                 <span>Company</span>
                 <ChevronDown className="size-3.5 opacity-70 transition-transform duration-200" />
               </DropdownMenuTrigger>
-              <DropdownMenuContent align="start" className="w-80 p-2">
+              <DropdownMenuContent align="start" className="z-[200] w-80 p-2">
                 {COMPANY_LINKS.map((item) => {
                   const Icon = item.icon
                   return (
-                    <DropdownMenuItem key={item.href} className="p-0 hover:bg-accent/60">
+                    <DropdownMenuItem
+                      key={item.href}
+                      className="p-0 hover:bg-accent/60"
+                    >
                       <Link
                         href={item.href}
                         className="flex w-full items-start gap-3 rounded-lg p-2.5 transition-colors"
@@ -144,18 +142,18 @@ export function Navbar() {
                         <div className="mt-0.5 flex size-8 shrink-0 items-center justify-center rounded-md border border-border/50 bg-secondary/60 text-foreground">
                           <Icon className="size-4" />
                         </div>
-                        <div className="flex-1 min-w-0">
+                        <div className="min-w-0 flex-1">
                           <div className="flex items-center gap-2">
                             <span className="text-sm font-medium text-foreground">
                               {item.title}
                             </span>
                             {item.badge && (
-                              <span className="rounded-full bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-500 border border-emerald-500/20">
+                              <span className="rounded-full border border-emerald-500/20 bg-emerald-500/10 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-500">
                                 {item.badge}
                               </span>
                             )}
                           </div>
-                          <p className="line-clamp-2 text-xs text-muted-foreground mt-0.5">
+                          <p className="mt-0.5 line-clamp-2 text-xs text-muted-foreground">
                             {item.description}
                           </p>
                         </div>
@@ -165,32 +163,11 @@ export function Navbar() {
                 })}
               </DropdownMenuContent>
             </DropdownMenu>
-
-            <Link
-              href="/pricing"
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "sm" }),
-                "text-muted-foreground hover:text-foreground",
-                pathname === "/pricing" && "bg-accent text-foreground font-semibold"
-              )}
-            >
-              Pricing
-            </Link>
-            <Link
-              href={`/dashboard/${session?.user?.role || 'seeker'}`}
-              className={cn(
-                buttonVariants({ variant: "ghost", size: "sm" }),
-                "text-muted-foreground hover:text-foreground",
-                pathname === `/dashboard/${session?.user?.role || 'seeker'}` && "bg-accent text-foreground font-semibold"
-              )}
-            >
-              Dashboard
-            </Link>
           </nav>
         </div>
 
         {/* Right: Actions, Theme Toggle & CTA Buttons */}
-        <div className="hidden md:flex items-center gap-3">
+        <div className="hidden items-center gap-3 md:flex">
           {/* shadcn Button for Theme Toggle */}
           {mounted && (
             <Button
@@ -218,20 +195,7 @@ export function Navbar() {
               aria-hidden="true"
             />
           ) : session?.user ? (
-            <>
-              <span className="max-w-[18ch] truncate text-sm font-medium text-muted-foreground">
-                Welcome,{" "}
-                {session.user.name || session.user.email || "User"}!
-              </span>
-              <Button
-                variant="ghost"
-                size="sm"
-                onClick={handleSignOut}
-                className="text-muted-foreground hover:text-foreground"
-              >
-                Sign out
-              </Button>
-            </>
+            <UserMenu user={session.user} align="end" />
           ) : (
             <>
               <Link
@@ -278,7 +242,11 @@ export function Navbar() {
           )}
 
           {/* shadcn Sheet for Mobile Navigation */}
-          <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
+          <Sheet
+            open={mobileOpen}
+            onOpenChange={setMobileOpen}
+            modal="trap-focus"
+          >
             <SheetTrigger
               className={cn(
                 buttonVariants({ variant: "outline", size: "icon" }),
@@ -288,7 +256,10 @@ export function Navbar() {
             >
               <Menu className="size-5" />
             </SheetTrigger>
-            <SheetContent side="right" className="w-80 p-6 flex flex-col justify-between">
+            <SheetContent
+              side="right"
+              className="flex w-80 flex-col justify-between p-6"
+            >
               <div className="space-y-6">
                 <SheetHeader>
                   <SheetTitle className="flex items-center gap-2">
@@ -309,15 +280,15 @@ export function Navbar() {
                     onClick={() => setMobileOpen(false)}
                     className={cn(
                       buttonVariants({ variant: "ghost" }),
-                      "justify-start text-base font-medium px-3",
-                      pathname === "/jobs" && "bg-accent font-semibold"
+                      "justify-start px-3 text-base font-medium",
+                      pathname.startsWith("/jobs") && "bg-accent font-semibold"
                     )}
                   >
                     Browse Jobs
                   </Link>
 
-                  <div className="py-2 pl-3 space-y-1 border-l-2 border-border/60 ml-2">
-                    <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider px-2">
+                  <div className="ml-2 space-y-1 border-l-2 border-border/60 py-2 pl-3">
+                    <span className="px-2 text-xs font-semibold tracking-wider text-muted-foreground uppercase">
                       Company
                     </span>
                     {COMPANY_LINKS.map((subItem) => {
@@ -327,12 +298,12 @@ export function Navbar() {
                           key={subItem.href}
                           href={subItem.href}
                           onClick={() => setMobileOpen(false)}
-                          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground hover:bg-accent hover:text-foreground transition-colors"
+                          className="flex items-center gap-2 rounded-md px-2 py-1.5 text-sm text-muted-foreground transition-colors hover:bg-accent hover:text-foreground"
                         >
                           <Icon className="size-3.5" />
                           <span>{subItem.title}</span>
                           {subItem.badge && (
-                            <span className="ml-auto rounded-full bg-emerald-500/10 px-1.5 py-0.2 text-[10px] font-semibold text-emerald-500">
+                            <span className="py-0.2 ml-auto rounded-full bg-emerald-500/10 px-1.5 text-[10px] font-semibold text-emerald-500">
                               {subItem.badge}
                             </span>
                           )}
@@ -340,42 +311,23 @@ export function Navbar() {
                       )
                     })}
                   </div>
-
-                  <Link
-                    href="/pricing"
-                    onClick={() => setMobileOpen(false)}
-                    className={cn(
-                      buttonVariants({ variant: "ghost" }),
-                      "justify-start text-base font-medium px-3",
-                      pathname === "/pricing" && "bg-accent font-semibold"
-                    )}
-                  >
-                    Pricing
-                  </Link>
                 </div>
               </div>
 
               {/* Mobile Auth Actions */}
-              <div className="space-y-2.5 pt-6 border-t border-border/60">
+              <div className="space-y-2.5 border-t border-border/60 pt-6">
                 {isPending ? (
                   <div
                     className="h-9 w-full animate-pulse rounded-lg bg-muted"
                     aria-hidden="true"
                   />
                 ) : session?.user ? (
-                  <>
-                    <p className="truncate text-sm font-medium text-muted-foreground">
-                      Signed in as{" "}
-                      {session.user.name || session.user.email || "User"}
-                    </p>
-                    <Button
-                      variant="outline"
-                      onClick={handleSignOut}
-                      className="w-full justify-center"
-                    >
-                      Sign out
-                    </Button>
-                  </>
+                  <UserMenu
+                    user={session.user}
+                    align="end"
+                    className="w-full justify-start"
+                    onNavigate={() => setMobileOpen(false)}
+                  />
                 ) : (
                   <>
                     <Link
