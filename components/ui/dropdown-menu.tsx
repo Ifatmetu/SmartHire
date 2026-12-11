@@ -29,11 +29,18 @@ function DropdownMenuContent({
 }: DropdownMenuContentProps) {
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner sideOffset={sideOffset} align={align}>
+      {/* Positioner creates its own stacking context (it uses transforms for
+          placement), so the z-index must live here — putting it only on the
+          Popup leaves the whole menu behind the hero banner. */}
+      <MenuPrimitive.Positioner
+        sideOffset={sideOffset}
+        align={align}
+        className="z-[200]"
+      >
         <MenuPrimitive.Popup
           data-slot="dropdown-menu-content"
           className={cn(
-            "z-50 min-w-56 overflow-hidden rounded-xl border border-border/60 bg-popover/95 p-1.5 text-popover-foreground shadow-xl backdrop-blur-xl outline-none animate-in fade-in-0 zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
+            "z-[200] min-w-56 animate-in overflow-hidden rounded-xl border border-border/60 bg-popover/95 p-1.5 text-popover-foreground shadow-xl backdrop-blur-xl fade-in-0 outline-none zoom-in-95 data-[side=bottom]:slide-in-from-top-2 data-[side=top]:slide-in-from-bottom-2",
             className
           )}
           {...props}
@@ -43,15 +50,12 @@ function DropdownMenuContent({
   )
 }
 
-function DropdownMenuItem({
-  className,
-  ...props
-}: MenuPrimitive.Item.Props) {
+function DropdownMenuItem({ className, ...props }: MenuPrimitive.Item.Props) {
   return (
     <MenuPrimitive.Item
       data-slot="dropdown-menu-item"
       className={cn(
-        "relative flex cursor-pointer select-none items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm outline-none transition-colors hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
+        "relative flex cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-sm transition-colors outline-none select-none hover:bg-accent hover:text-accent-foreground focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50",
         className
       )}
       {...props}
@@ -83,7 +87,10 @@ function DropdownMenuLabel({
   return (
     <MenuPrimitive.GroupLabel
       data-slot="dropdown-menu-label"
-      className={cn("px-2.5 py-1.5 text-xs font-semibold text-muted-foreground", className)}
+      className={cn(
+        "px-2.5 py-1.5 text-xs font-semibold text-muted-foreground",
+        className
+      )}
       {...props}
     />
   )

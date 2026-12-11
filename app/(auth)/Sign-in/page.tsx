@@ -1,16 +1,40 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { authClient } from "@/lib/auth-client"
 import { toast } from "react-toastify"
+import { isUserRole } from "@/lib/user-role"
 
 export default function LoginPage() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <SignInForm />
+    </Suspense>
+  )
+}
+
+function getSafeRedirect(value: string | null) {
+  if (
+    !value ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\")
+  ) {
+    return null
+  }
+
+  return value
+}
+
+function SignInForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const redirectTo = getSafeRedirect(searchParams.get("redirectTo"))
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
 
@@ -44,8 +68,11 @@ export default function LoginPage() {
         return
       }
 
+      const { data: session } = await authClient.getSession()
+      const role = isUserRole(session?.user.role) ? session.user.role : "seeker"
+
       toast.success("Signed in successfully!")
-      router.push("/")
+      router.push(redirectTo ?? `/dashboard/${role}`)
       router.refresh()
     } catch (error) {
       console.error("Sign In Error:", error)
@@ -63,7 +90,7 @@ export default function LoginPage() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: redirectTo ?? "/",
       })
 
       if (error) {
@@ -79,27 +106,15 @@ export default function LoginPage() {
 
   return (
     <main className="min-h-screen bg-background">
-       <div className="
-      flex min-h-screen items-center
-      justify-center px-5 py-10 sm:px-8
-    ">
-
-        <div className="
-          flex min-h-screen items-center
-          justify-center px-5 py-10 sm:px-8
-        ">
+      <div className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8">
+        <div className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8">
           <div className="w-full max-w-md">
-
             {/* Mobile Logo */}
             <div className="mb-8 text-center lg:hidden">
               <Link href="/">
                 <h1 className="text-3xl font-bold">
                   Smart
-                  <span className="
-                    bg-gradient-to-r
-                    from-blue-500 via-indigo-500 to-purple-500
-                    bg-clip-text text-transparent
-                  ">
+                  <span className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent">
                     Hire
                   </span>
                 </h1>
@@ -119,12 +134,9 @@ export default function LoginPage() {
 
             {/* FORM */}
             <form onSubmit={handleSignIn} className="space-y-5">
-
               {/* Email */}
               <div className="space-y-2">
-                <Label htmlFor="email">
-                  Email Address
-                </Label>
+                <Label htmlFor="email">Email Address</Label>
 
                 <Input
                   id="email"
@@ -138,22 +150,13 @@ export default function LoginPage() {
 
               {/* Password */}
               <div className="space-y-2">
-
                 <div className="flex items-center justify-between">
-                  <Label htmlFor="password">
-                    Password
-                  </Label>
+                  <Label htmlFor="password">Password</Label>
 
                   <button
                     type="button"
-                    onClick={() =>
-                      console.log("Forgot password clicked")
-                    }
-                    className="
-                      text-xs font-medium
-                      text-indigo-600
-                      hover:text-indigo-500
-                    "
+                    onClick={() => console.log("Forgot password clicked")}
+                    className="text-xs font-medium text-indigo-600 hover:text-indigo-500"
                   >
                     Forgot password?
                   </button>
@@ -167,7 +170,6 @@ export default function LoginPage() {
                   autoComplete="current-password"
                   required
                 />
-
               </div>
 
               {/* Submit */}
@@ -175,26 +177,17 @@ export default function LoginPage() {
                 type="submit"
                 disabled={isSubmitting}
                 aria-busy={isSubmitting}
-                className="
-                  h-11 w-full
-                  bg-gradient-to-r
-                  from-blue-600 via-indigo-600 to-indigo-700
-                  text-white
-                  hover:brightness-110
-                "
+                className="h-11 w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-700 text-white hover:brightness-110"
               >
                 {isSubmitting ? "Signing in..." : "Sign In"}
               </Button>
-
             </form>
 
             {/* Divider */}
             <div className="my-6 flex items-center gap-3">
               <div className="h-px flex-1 bg-border" />
 
-              <span className="text-xs text-muted-foreground">
-                OR
-              </span>
+              <span className="text-xs text-muted-foreground">OR</span>
 
               <div className="h-px flex-1 bg-border" />
             </div>
@@ -215,45 +208,32 @@ export default function LoginPage() {
             {/* Register */}
             <p className="mt-8 text-center text-sm text-muted-foreground">
               Don&apos;t have an account?{" "}
-
               <Link
-                href="/Sign-up"
-                className="
-                  font-semibold
-                  text-indigo-600
-                  hover:text-indigo-500
-                "
+                href={
+                  redirectTo
+                    ? `/Sign-up?redirectTo=${encodeURIComponent(redirectTo)}`
+                    : "/Sign-up"
+                }
+                className="font-semibold text-indigo-600 hover:text-indigo-500"
               >
                 Sign up
               </Link>
             </p>
 
             {/* Terms */}
-            <p className="
-              mt-6 text-center
-              text-[11px] leading-5
-              text-muted-foreground
-            ">
+            <p className="mt-6 text-center text-[11px] leading-5 text-muted-foreground">
               By continuing, you agree to SmartHire&apos;s{" "}
-              <Link
-                href="/terms"
-                className="underline underline-offset-2"
-              >
+              <Link href="/terms" className="underline underline-offset-2">
                 Terms of Service
               </Link>{" "}
               and{" "}
-              <Link
-                href="/privacy"
-                className="underline underline-offset-2"
-              >
+              <Link href="/privacy" className="underline underline-offset-2">
                 Privacy Policy
               </Link>
               .
             </p>
-
           </div>
         </div>
-
       </div>
     </main>
   )

@@ -16,7 +16,8 @@ const validJob: JobInput = {
   minSalary: 80000,
   maxSalary: 120000,
   frequency: "per month",
-  responsibilities: "Build and maintain reliable recruitment platform services.",
+  responsibilities:
+    "Build and maintain reliable recruitment platform services.",
   qualifications: "Three years of backend engineering experience.",
   skills: ["TypeScript", "MongoDB"],
   benefits: "Health insurance",
@@ -44,7 +45,10 @@ describe("jobSchema", () => {
   })
 
   it("UT-SCHEMA-004 rejects responsibilities shorter than 20 characters", () => {
-    const result = jobSchema.safeParse({ ...validJob, responsibilities: "Build APIs" })
+    const result = jobSchema.safeParse({
+      ...validJob,
+      responsibilities: "Build APIs",
+    })
 
     expect(result.success).toBe(false)
   })
@@ -121,8 +125,12 @@ describe("jobSchema", () => {
   })
 
   it("UT-SCHEMA-014 accepts minimum and maximum vacancy boundaries", () => {
-    expect(jobSchema.safeParse({ ...validJob, vacancies: 1 }).success).toBe(true)
-    expect(jobSchema.safeParse({ ...validJob, vacancies: 999 }).success).toBe(true)
+    expect(jobSchema.safeParse({ ...validJob, vacancies: 1 }).success).toBe(
+      true
+    )
+    expect(jobSchema.safeParse({ ...validJob, vacancies: 999 }).success).toBe(
+      true
+    )
   })
 
   it("UT-SCHEMA-015 accepts equal minimum and maximum salaries", () => {

@@ -3,7 +3,7 @@
 import Image from "next/image"
 import { useRouter } from "next/navigation"
 import { Button } from "@/components/ui/button"
-import globe from "@/app/images/globe.png";
+import globe from "@/app/images/globe.png"
 const trendingPositions = [
   "Product Designer",
   "AI Engineering",
@@ -95,8 +95,7 @@ export default function HeroSection() {
   const router = useRouter()
 
   return (
-    <section className="relative min-h-[720px] overflow-hidden bg-[#0b0709] text-white">
-
+    <section className="relative min-h-[720px] w-full overflow-hidden bg-[#0b0709] text-white">
       {/* ===================================================== */}
       {/* BACKGROUND STRIPES */}
       {/* ===================================================== */}
@@ -145,27 +144,15 @@ export default function HeroSection() {
       {/* PURPLE / BLUE GLOW BEHIND EARTH */}
       {/* ===================================================== */}
 
-      <div
-        className="
-          absolute
-          bottom-[120px]
-          left-1/2
-          h-[300px]
-          w-[700px]
-          -translate-x-1/2
-          rounded-full
-          bg-indigo-600/20
-          blur-[100px]
-        "
-      />
+      <div className="absolute bottom-[120px] left-1/2 h-[300px] w-[700px] -translate-x-1/2 rounded-full bg-indigo-600/20 blur-[100px]" />
 
       {/* ===================================================== */}
       {/* SMALL LIGHT DOTS */}
       {/* ===================================================== */}
 
       <div className="absolute bottom-[190px] left-[18%] size-1 rounded-full bg-indigo-400/60" />
-      <div className="absolute bottom-[250px] right-[21%] size-1 rounded-full bg-purple-400/60" />
-      <div className="absolute bottom-[150px] right-[32%] size-1 rounded-full bg-indigo-400/50" />
+      <div className="absolute right-[21%] bottom-[250px] size-1 rounded-full bg-purple-400/60" />
+      <div className="absolute right-[32%] bottom-[150px] size-1 rounded-full bg-indigo-400/50" />
       <div className="absolute bottom-[310px] left-[30%] size-[3px] rounded-full bg-purple-400/50" />
 
       {/* ===================================================== */}
@@ -173,7 +160,6 @@ export default function HeroSection() {
       {/* ===================================================== */}
 
       <div className="pointer-events-none absolute bottom-[-185px] left-1/2 z-[1] w-[760px] -translate-x-1/2 sm:bottom-[-210px] sm:w-[900px] lg:bottom-[-245px] lg:w-[1050px]">
-
         {/* Purple glow around Earth */}
         <div className="absolute -inset-10 rounded-full bg-indigo-600/20 blur-[70px]" />
 
@@ -183,14 +169,7 @@ export default function HeroSection() {
           width={1200}
           height={700}
           priority
-          className="
-            relative
-            h-auto
-            w-full
-            object-contain
-            opacity-90
-            drop-shadow-[0_-10px_50px_rgba(99,102,241,0.35)]
-          "
+          className="relative h-auto w-full object-contain opacity-90 drop-shadow-[0_-10px_50px_rgba(99,102,241,0.35)]"
         />
       </div>
 
@@ -198,86 +177,28 @@ export default function HeroSection() {
       {/* MAIN CONTENT */}
       {/* ===================================================== */}
 
-      <div
-        className="
-          relative
-          z-10
-          mx-auto
-          flex
-          max-w-6xl
-          flex-col
-          items-center
-          px-5
-          pt-20
-          text-center
-          sm:pt-24
-          lg:pt-28
-        "
-      >
-
+      <div className="relative z-10 mx-auto flex max-w-6xl flex-col items-center px-5 pt-20 text-center sm:pt-24 lg:pt-28">
         {/* ================================================= */}
         {/* JOB BADGE */}
         {/* ================================================= */}
 
-        <div
-          className="
-            mb-6
-            flex
-            items-center
-            gap-2
-            rounded-full
-            border
-            border-white/10
-            bg-white/[0.05]
-            px-4
-            py-2
-            text-xs
-            text-white/60
-            shadow-lg
-            backdrop-blur-md
-          "
-        >
+        <div className="mb-6 flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.05] px-4 py-2 text-xs text-white/60 shadow-lg backdrop-blur-md">
           <span className="text-orange-400">
             <BriefcaseIcon />
           </span>
 
-          <span className="font-semibold text-white">
-            50,000+
-          </span>
+          <span className="font-semibold text-white">50,000+</span>
 
-          <span>
-            NEW JOBS THIS MONTH
-          </span>
+          <span>NEW JOBS THIS MONTH</span>
         </div>
 
         {/* ================================================= */}
         {/* HEADING */}
         {/* ================================================= */}
 
-        <h1
-          className="
-            max-w-3xl
-            text-4xl
-            font-bold
-            tracking-tight
-            text-white
-            sm:text-5xl
-            lg:text-[54px]
-            lg:leading-[1.05]
-          "
-        >
+        <h1 className="max-w-3xl text-4xl font-bold tracking-tight text-white sm:text-5xl lg:text-[54px] lg:leading-[1.05]">
           Find Your Dream Job{" "}
-
-          <span
-            className="
-              bg-gradient-to-r
-              from-blue-400
-              via-indigo-400
-              to-purple-400
-              bg-clip-text
-              text-transparent
-            "
-          >
+          <span className="bg-gradient-to-r from-blue-400 via-indigo-400 to-purple-400 bg-clip-text text-transparent">
             Today
           </span>
         </h1>
@@ -286,19 +207,9 @@ export default function HeroSection() {
         {/* DESCRIPTION */}
         {/* ================================================= */}
 
-        <p
-          className="
-            mt-5
-            max-w-2xl
-            text-sm
-            leading-6
-            text-white/45
-            sm:text-base
-          "
-        >
-          SmartHire connects top talent with world-class companies.
-          Browse thousands of curated opportunities and land your
-          next role — faster.
+        <p className="mt-5 max-w-2xl text-sm leading-6 text-white/45 sm:text-base">
+          SmartHire connects top talent with world-class companies. Browse
+          thousands of curated opportunities and land your next role — faster.
         </p>
 
         {/* ================================================= */}
@@ -308,29 +219,11 @@ export default function HeroSection() {
         <form
           action="/jobs"
           method="GET"
-          className="
-            mt-8
-            flex
-            w-full
-            max-w-[680px]
-            flex-col
-            gap-2
-            rounded-xl
-            border
-            border-white/10
-            bg-black/30
-            p-1.5
-            shadow-2xl
-            backdrop-blur-xl
-            sm:flex-row
-            sm:items-center
-          "
+          className="mt-8 flex w-full max-w-[680px] flex-col gap-2 rounded-xl border border-white/10 bg-black/30 p-1.5 shadow-2xl backdrop-blur-xl sm:flex-row sm:items-center"
         >
-
           {/* JOB SEARCH */}
 
           <div className="flex flex-1 items-center gap-2 px-3">
-
             <span className="shrink-0 text-white/45">
               <SearchIcon />
             </span>
@@ -339,17 +232,8 @@ export default function HeroSection() {
               type="text"
               name="q"
               placeholder="Job title, skill or company"
-              className="
-                h-10
-                w-full
-                bg-transparent
-                text-sm
-                text-white
-                outline-none
-                placeholder:text-white/35
-              "
+              className="h-10 w-full bg-transparent text-sm text-white outline-none placeholder:text-white/35"
             />
-
           </div>
 
           {/* DIVIDER */}
@@ -359,7 +243,6 @@ export default function HeroSection() {
           {/* LOCATION */}
 
           <div className="flex flex-1 items-center gap-2 px-3">
-
             <span className="shrink-0 text-white/45">
               <LocationIcon />
             </span>
@@ -368,17 +251,8 @@ export default function HeroSection() {
               type="text"
               name="location"
               placeholder="Location or Remote"
-              className="
-                h-10
-                w-full
-                bg-transparent
-                text-sm
-                text-white
-                outline-none
-                placeholder:text-white/35
-              "
+              className="h-10 w-full bg-transparent text-sm text-white outline-none placeholder:text-white/35"
             />
-
           </div>
 
           {/* SEARCH BUTTON */}
@@ -386,20 +260,10 @@ export default function HeroSection() {
           <Button
             type="submit"
             size="icon"
-            className="
-              size-10
-              shrink-0
-              rounded-lg
-              bg-indigo-600
-              text-white
-              shadow-lg
-              shadow-indigo-600/30
-              hover:bg-indigo-500
-            "
+            className="size-10 shrink-0 rounded-lg bg-indigo-600 text-white shadow-lg shadow-indigo-600/30 hover:bg-indigo-500"
           >
             <SearchIcon />
           </Button>
-
         </form>
 
         {/* ================================================= */}
@@ -407,10 +271,7 @@ export default function HeroSection() {
         {/* ================================================= */}
 
         <div className="mt-5 flex flex-wrap items-center justify-center gap-2">
-
-          <span className="mr-1 text-xs text-white/35">
-            Trending Position
-          </span>
+          <span className="mr-1 text-xs text-white/35">Trending Position</span>
 
           {trendingPositions.map((position) => (
             <button
@@ -419,77 +280,25 @@ export default function HeroSection() {
               onClick={() => {
                 router.push(`/jobs?q=${encodeURIComponent(position)}`)
               }}
-              className="
-                rounded-full
-                border
-                border-white/10
-                bg-white/[0.04]
-                px-3
-                py-1.5
-                text-[11px]
-                text-white/50
-                transition
-                hover:border-indigo-500/50
-                hover:bg-indigo-500/10
-                hover:text-white
-              "
+              className="rounded-full border border-white/10 bg-white/[0.04] px-3 py-1.5 text-[11px] text-white/50 transition hover:border-indigo-500/50 hover:bg-indigo-500/10 hover:text-white"
             >
               {position}
             </button>
           ))}
-
         </div>
-
       </div>
 
       {/* ===================================================== */}
       {/* STATS */}
       {/* ===================================================== */}
 
-      <div
-        className="
-          absolute
-          bottom-0
-          left-1/2
-          z-20
-          w-full
-          max-w-6xl
-          -translate-x-1/2
-          px-4
-          sm:px-6
-          lg:px-8
-        "
-      >
-
-        <div
-          className="
-            grid
-            grid-cols-2
-            overflow-hidden
-            rounded-t-lg
-            border
-            border-white/10
-            bg-black/55
-            backdrop-blur-xl
-            md:grid-cols-4
-          "
-        >
-
+      <div className="absolute bottom-0 left-1/2 z-20 w-full max-w-6xl -translate-x-1/2 px-4 sm:px-6 lg:px-8">
+        <div className="grid grid-cols-2 overflow-hidden rounded-t-lg border border-white/10 bg-black/55 backdrop-blur-xl md:grid-cols-4">
           {stats.map((stat, index) => (
             <div
               key={stat.label}
-              className={`
-                relative
-                px-5
-                py-5
-                text-left
-                sm:px-7
-                sm:py-6
-                ${index !== 0 ? "border-l border-white/10" : ""}
-                ${index >= 2 ? "border-t border-white/10 md:border-t-0" : ""}
-              `}
+              className={`relative px-5 py-5 text-left sm:px-7 sm:py-6 ${index !== 0 ? "border-l border-white/10" : ""} ${index >= 2 ? "border-t border-white/10 md:border-t-0" : ""} `}
             >
-
               {/* small top icon/dot */}
               <div className="mb-3 flex items-center gap-2">
                 <div className="size-1.5 rounded-full bg-indigo-400" />
@@ -501,17 +310,13 @@ export default function HeroSection() {
                 {stat.value}
               </div>
 
-              <div className="mt-1 text-[10px] uppercase tracking-wider text-white/35 sm:text-xs">
+              <div className="mt-1 text-[10px] tracking-wider text-white/35 uppercase sm:text-xs">
                 {stat.label}
               </div>
-
             </div>
           ))}
-
         </div>
-
       </div>
-
     </section>
   )
 }

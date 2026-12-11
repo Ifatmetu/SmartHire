@@ -1,14 +1,14 @@
 "use client"
 
-import { useState } from "react"
+import { Suspense, useState } from "react"
 import Link from "next/link"
-import { useRouter } from "next/navigation"
+import { useRouter, useSearchParams } from "next/navigation"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { authClient } from "@/lib/auth-client"
 import { cn } from "@/lib/utils"
-import type { UserRole } from "@/lib/user-role"
+import type { SelfSelectableRole } from "@/lib/user-role"
 import { toast } from "react-toastify"
 
 const MIN_PASSWORD_LENGTH = 8
@@ -24,18 +24,37 @@ const ROLE_OPTIONS = [
     label: "Recruiter",
     description: "I'm hiring talent",
   },
-  {
-    value: "admin",
-    label: "Admin",
-    description: "I manage the platform",
-  },
-] satisfies { value: UserRole; label: string; description: string }[]
+] satisfies { value: SelfSelectableRole; label: string; description: string }[]
 
 export default function Signup() {
+  return (
+    <Suspense fallback={<div className="min-h-screen bg-background" />}>
+      <SignUpForm />
+    </Suspense>
+  )
+}
+
+function getSafeRedirect(value: string | null) {
+  if (
+    !value ||
+    !value.startsWith("/") ||
+    value.startsWith("//") ||
+    value.includes("\\")
+  ) {
+    return null
+  }
+
+  return value
+}
+
+function SignUpForm() {
   const router = useRouter()
+  const searchParams = useSearchParams()
+  const redirectTo = getSafeRedirect(searchParams.get("redirectTo"))
   const [isSubmitting, setIsSubmitting] = useState(false)
   const [isGoogleLoading, setIsGoogleLoading] = useState(false)
-  const [role, setRole] = useState<UserRole>("seeker")
+  // Admin is not self-selectable; it is provisioned server-side only.
+  const [role, setRole] = useState<SelfSelectableRole>("seeker")
 
   const handleSignUp = async (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault()
@@ -57,7 +76,9 @@ export default function Signup() {
     }
 
     if (password.length < MIN_PASSWORD_LENGTH) {
-      toast.error(`Password must be at least ${MIN_PASSWORD_LENGTH} characters.`)
+      toast.error(
+        `Password must be at least ${MIN_PASSWORD_LENGTH} characters.`
+      )
       return
     }
 
@@ -82,7 +103,7 @@ export default function Signup() {
       }
 
       toast.success("Account created successfully!")
-      router.push("/")
+      router.push(redirectTo ?? `/dashboard/${role}`)
       router.refresh()
     } catch (error) {
       console.error("Signup Error:", error)
@@ -100,7 +121,7 @@ export default function Signup() {
     try {
       const { error } = await authClient.signIn.social({
         provider: "google",
-        callbackURL: "/",
+        callbackURL: redirectTo ?? "/",
         additionalData: { role },
       })
 
@@ -115,32 +136,21 @@ export default function Signup() {
     }
 
     router.refresh()
-    router.push("/")
+    router.push(redirectTo ?? "/")
   }
 
   return (
     <main className="min-h-screen bg-background">
-      <div className="
-      flex min-h-screen items-center
-      justify-center px-5 py-10 sm:px-8
-    ">
+      <div className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8">
         {/* RIGHT SIDE */}
-        <div className="
-          flex min-h-screen items-center
-          justify-center px-5 py-10 sm:px-8
-        ">
+        <div className="flex min-h-screen items-center justify-center px-5 py-10 sm:px-8">
           <div className="w-full max-w-md">
-
             {/* Mobile Logo */}
             <div className="mb-8 text-center lg:hidden">
               <Link href="/">
                 <h1 className="text-3xl font-bold">
                   Smart
-                  <span className="
-                    bg-gradient-to-r
-                    from-blue-500 via-indigo-500 to-purple-500
-                    bg-clip-text text-transparent
-                  ">
+                  <span className="bg-gradient-to-r from-blue-500 via-indigo-500 to-purple-500 bg-clip-text text-transparent">
                     Hire
                   </span>
                 </h1>
@@ -160,12 +170,9 @@ export default function Signup() {
 
             {/* FORM */}
             <form onSubmit={handleSignUp} className="space-y-5">
-
               {/* Name */}
               <div className="space-y-2">
-                <Label htmlFor="name">
-                  Full Name
-                </Label>
+                <Label htmlFor="name">Full Name</Label>
 
                 <Input
                   id="name"
@@ -183,7 +190,7 @@ export default function Signup() {
                   I am a...
                 </legend>
 
-                <div className="grid gap-2 sm:grid-cols-3">
+                <div className="grid gap-2 sm:grid-cols-2">
                   {ROLE_OPTIONS.map((option) => {
                     const isSelected = role === option.value
 
@@ -219,9 +226,7 @@ export default function Signup() {
 
               {/* Email */}
               <div className="space-y-2">
-                <Label htmlFor="email">
-                  Email Address
-                </Label>
+                <Label htmlFor="email">Email Address</Label>
 
                 <Input
                   id="email"
@@ -235,9 +240,7 @@ export default function Signup() {
 
               {/* Password */}
               <div className="space-y-2">
-                <Label htmlFor="password">
-                  Password
-                </Label>
+                <Label htmlFor="password">Password</Label>
 
                 <Input
                   id="password"
@@ -252,9 +255,7 @@ export default function Signup() {
 
               {/* Confirm Password */}
               <div className="space-y-2">
-                <Label htmlFor="confirmPassword">
-                  Confirm Password
-                </Label>
+                <Label htmlFor="confirmPassword">Confirm Password</Label>
 
                 <Input
                   id="confirmPassword"
@@ -272,26 +273,17 @@ export default function Signup() {
                 type="submit"
                 disabled={isSubmitting}
                 aria-busy={isSubmitting}
-                className="
-                  h-11 w-full
-                  bg-gradient-to-r
-                  from-blue-600 via-indigo-600 to-indigo-700
-                  text-white
-                  hover:brightness-110
-                "
+                className="h-11 w-full bg-gradient-to-r from-blue-600 via-indigo-600 to-indigo-700 text-white hover:brightness-110"
               >
                 {isSubmitting ? "Creating account..." : "Create Account"}
               </Button>
-
             </form>
 
             {/* Divider */}
             <div className="my-6 flex items-center gap-3">
               <div className="h-px flex-1 bg-border" />
 
-              <span className="text-xs text-muted-foreground">
-                OR
-              </span>
+              <span className="text-xs text-muted-foreground">OR</span>
 
               <div className="h-px flex-1 bg-border" />
             </div>
@@ -312,45 +304,32 @@ export default function Signup() {
             {/* Login */}
             <p className="mt-8 text-center text-sm text-muted-foreground">
               Already have an account?{" "}
-
               <Link
-                href="/Sign-in"
-                className="
-                  font-semibold
-                  text-indigo-600
-                  hover:text-indigo-500
-                "
+                href={
+                  redirectTo
+                    ? `/Sign-in?redirectTo=${encodeURIComponent(redirectTo)}`
+                    : "/Sign-in"
+                }
+                className="font-semibold text-indigo-600 hover:text-indigo-500"
               >
                 Sign in
               </Link>
             </p>
 
             {/* Terms */}
-            <p className="
-              mt-6 text-center
-              text-[11px] leading-5
-              text-muted-foreground
-            ">
+            <p className="mt-6 text-center text-[11px] leading-5 text-muted-foreground">
               By creating an account, you agree to SmartHire&apos;s{" "}
-              <Link
-                href="/terms"
-                className="underline underline-offset-2"
-              >
+              <Link href="/terms" className="underline underline-offset-2">
                 Terms of Service
               </Link>{" "}
               and{" "}
-              <Link
-                href="/privacy"
-                className="underline underline-offset-2"
-              >
+              <Link href="/privacy" className="underline underline-offset-2">
                 Privacy Policy
               </Link>
               .
             </p>
-
           </div>
         </div>
-
       </div>
     </main>
   )

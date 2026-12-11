@@ -1,5 +1,6 @@
 "use client"
 
+import Image from "next/image"
 import Link from "next/link"
 import { usePathname } from "next/navigation"
 import {
@@ -27,6 +28,7 @@ import {
   SidebarRail,
   useSidebar,
 } from "@/components/ui/sidebar"
+import logo from "@/app/images/logo.png"
 import { useSession } from "@/lib/auth-client"
 import { isUserRole, type UserRole } from "@/lib/user-role"
 
@@ -71,6 +73,7 @@ const menuItemsByRole: Record<UserRole, DashboardLink[]> = {
       url: "/dashboard/recruiter/applications",
       icon: FileText,
     },
+    { name: "Billing", url: "/dashboard/recruiter/billing", icon: Wallet },
     { name: "Settings", url: "/dashboard/recruiter/settings", icon: Settings },
   ],
   admin: [
@@ -93,7 +96,8 @@ export function DashboardSidebar() {
   const { isMobile, setOpenMobile } = useSidebar()
 
   // The links should always match the dashboard section currently open, so the
-  // route wins over the signed-in user's role (there is no role guard yet).
+  // route wins over the signed-in user's role. Server layouts enforce access;
+  // this only decides which menu to highlight.
   const pathRole = pathname.split("/")[2]
   const role: UserRole = isUserRole(pathRole)
     ? pathRole
@@ -108,9 +112,53 @@ export function DashboardSidebar() {
   }, undefined)
 
   return (
-    <Sidebar>
-      {/* Spacer that keeps the menu below the global sticky navbar. */}
-      <SidebarHeader className="h-16 shrink-0" />
+    <Sidebar className="top-16! h-[calc(100svh-4rem)]!">
+      <SidebarHeader className="shrink-0 gap-2.5 border-b border-sidebar-border/60 px-3 pt-3 pb-3">
+        <Link
+          href="/"
+          className="flex items-center gap-2.5 rounded-lg px-1 py-1 transition-opacity hover:opacity-90"
+          aria-label="HireLoop home"
+        >
+          <Image
+            src={logo}
+            alt="HireLoop"
+            width={36}
+            height={36}
+            className="size-9 rounded-lg object-contain"
+          />
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-semibold tracking-tight">
+              HireLoop
+            </span>
+            <span className="block truncate text-[10px] tracking-wider text-muted-foreground uppercase">
+              {role} workspace
+            </span>
+          </span>
+        </Link>
+
+        {session?.user ? (
+          <div className="flex items-center gap-2.5 rounded-lg border border-sidebar-border/60 bg-sidebar-accent/30 px-2.5 py-2">
+            <span
+              aria-hidden="true"
+              className="flex size-8 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-blue-600 to-indigo-700 text-[11px] font-semibold text-white"
+            >
+              {(session.user.name || session.user.email || "U")
+                .trim()
+                .slice(0, 2)
+                .toUpperCase()}
+            </span>
+            <span className="min-w-0 flex-1">
+              <span className="block truncate text-xs font-medium">
+                {session.user.name || "User"}
+              </span>
+              <span className="block truncate text-[11px] text-muted-foreground">
+                {session.user.email}
+              </span>
+            </span>
+          </div>
+        ) : null}
+      </SidebarHeader>
+
       <SidebarContent>
         <SidebarGroup>
           <SidebarGroupLabel>Dashboards</SidebarGroupLabel>

@@ -2,7 +2,7 @@ import { getOAuthState } from "better-auth/api"
 import { betterAuth } from "better-auth"
 import { mongodbAdapter } from "@better-auth/mongo-adapter"
 import { z } from "zod"
-import { USER_ROLES, isUserRole } from "@/lib/user-role"
+import { USER_ROLES, isSelfSelectableRole } from "@/lib/user-role"
 import { db, mongoClient } from "@/lib/mongodb"
 
 const googleClientId = process.env.GOOGLE_CLIENT_ID
@@ -41,9 +41,11 @@ export const auth = betterAuth({
 
           const oauthRole = oauthState?.role
 
-          const role = isUserRole(requestedRole)
+          // Only seeker/recruiter can be chosen by a client. A client that
+          // sends "admin" is downgraded instead of gaining admin access.
+          const role = isSelfSelectableRole(requestedRole)
             ? requestedRole
-            : isUserRole(oauthRole)
+            : isSelfSelectableRole(oauthRole)
               ? oauthRole
               : "seeker"
 

@@ -1,9 +1,9 @@
 import { headers } from "next/headers"
 import { NextResponse } from "next/server"
 
+import { BackendUnavailableError, callBackend } from "@/lib/api-backend"
 import { auth } from "@/lib/auth"
 import { jobSchema } from "@/lib/job-schema"
-import { db } from "@/lib/mongodb"
 
 const ALLOWED_ROLES = new Set(["recruiter", "admin"])
 
@@ -44,23 +44,27 @@ export async function POST(request: Request) {
     )
   }
 
-  const now = new Date()
-
   try {
-    const result = await db.collection("jobs").insertOne({
-      ...parsed.data,
-      recruiterId: session.user.id,
-      recruiterName: session.user.name,
-      recruiterEmail: session.user.email,
-      createdAt: now,
-      updatedAt: now,
-    })
-
-    return NextResponse.json(
-      { id: result.insertedId.toString() },
-      { status: 201 }
+    const { response, data } = await callBackend(
+      "/jobs",
+      {
+        method: "POST",
+        body: JSON.stringify(parsed.data),
+      },
+      {
+        id: session.user.id,
+        name: session.user.name,
+        email: session.user.email,
+        role: session.user.role,
+      }
     )
+
+    return NextResponse.json(data, { status: response.status })
   } catch (error) {
+    if (error instanceof BackendUnavailableError) {
+      return NextResponse.json({ error: error.message }, { status: 503 })
+    }
+
     console.error("Failed to create job", error)
 
     return NextResponse.json(
